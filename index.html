@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rollmates - Odaya Katıl</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 60px 20px;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+    }
+    h1 { color: #e94560; font-size: 2.5em; margin-bottom: 8px; }
+    .subtitle { color: #aaa; margin-bottom: 30px; }
+    .code-box {
+      display: inline-block;
+      background: #16213e;
+      border: 2px solid #e94560;
+      border-radius: 12px;
+      padding: 16px 32px;
+      margin: 16px 0;
+    }
+    .code {
+      font-size: 2.4em;
+      font-weight: bold;
+      letter-spacing: 10px;
+      color: #fff;
+    }
+    .code-label { color: #aaa; font-size: 0.85em; margin-bottom: 4px; }
+    #status { margin: 24px 0; color: #aaa; font-size: 1em; }
+    #fallback { display: none; margin-top: 20px; }
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #e94560;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 1.05em;
+      margin: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-secondary {
+      background: #0f3460;
+    }
+    .divider { color: #444; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <h1>🎲 Rollmates</h1>
+  <p class="subtitle">Seni bir odaya davet ettiler!</p>
+
+  <div class="code-box">
+    <div class="code-label">ODA KODU</div>
+    <div class="code" id="code-display">------</div>
+  </div>
+
+  <div id="status">Uygulama açılıyor...</div>
+
+  <div id="fallback">
+    <p>Uygulama otomatik açılmadıysa:</p>
+    <br>
+    <a class="btn" id="open-btn" href="#">Uygulamayı Aç</a>
+    <div class="divider">— veya —</div>
+    <a class="btn btn-secondary" href="https://play.google.com/store/apps/details?id=com.rollmates.game">
+      Google Play'den İndir
+    </a>
+    <p style="color:#888; margin-top: 20px; font-size: 0.9em;">
+      Uygulamayı açtıktan sonra bu kodu gir: <strong id="code-fallback" style="color:#e94560"></strong>
+    </p>
+  </div>
+
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get('code');
+
+    if (code) {
+      document.getElementById('code-display').textContent = code;
+      document.getElementById('code-fallback').textContent = code;
+
+      var isAndroid = /android/i.test(navigator.userAgent);
+
+      // Android: Chrome'da çalışan intent URI (custom scheme'den daha güvenilir)
+      var intentUrl = 'intent://join/' + code
+        + '#Intent;scheme=rollmates;package=com.rollmates.game'
+        + ';S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.rollmates.game'
+        + ';end';
+
+      // iOS / Diğer: custom scheme
+      var deepLink = 'rollmates://join/' + code;
+
+      var openUrl = isAndroid ? intentUrl : deepLink;
+      document.getElementById('open-btn').href = openUrl;
+
+      // Otomatik yönlendirme
+      window.location.href = openUrl;
+
+      // 2.5sn sonra fallback göster (uygulama açılmadıysa)
+      setTimeout(function () {
+        document.getElementById('status').textContent = 'Uygulama bulunamadı veya yüklü değil.';
+        document.getElementById('fallback').style.display = 'block';
+      }, 2500);
+    } else {
+      document.getElementById('status').textContent = 'Geçersiz davet linki.';
+      document.getElementById('code-display').textContent = '???';
+    }
+  </script>
+</body>
+</html>
